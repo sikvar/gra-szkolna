@@ -1,0 +1,142 @@
+/* Made for a projector or a big TV: sizes follow the screen, nothing scrolls */
+body {
+  margin: 0;
+  font-family: sans-serif;
+  color: #222;
+  background: #fff;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 100vh;
+}
+
+.container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#number {
+  margin: 0;
+  font-size: 40vh;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* Water filling the column from the bottom, drawn over the number */
+#water {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0;
+  background: rgba(30, 120, 220, 0.45);
+  border-top: 0.6vh solid rgba(30, 120, 220, 0.8);
+  transition: height 2s ease-in-out;
+  pointer-events: none;
+}
+
+.leaderboard {
+  display: flex;
+  flex-direction: column;
+  padding: 4vh 3vw;
+  border-left: 0.3vw solid #ddd;
+  overflow: hidden;
+}
+
+.leaderboard h2 {
+  margin: 0 0 2vh;
+  font-size: 5vh;
+}
+
+#status {
+  font-size: 3vh;
+}
+
+#leaderboard {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 4vh;
+  font-variant-numeric: tabular-nums;
+}
+
+#leaderboard th {
+  font-size: 2.5vh;
+  font-weight: normal;
+  color: #666;
+  text-transform: uppercase;
+}
+
+#leaderboard th,
+#leaderboard td {
+  padding: 1.2vh 1vw;
+  border-bottom: 1px solid #ddd;
+  text-align: left;
+}
+
+/* Long team names are cut off instead of pushing the scores off screen */
+#leaderboard td:nth-child(2) {
+  max-width: 0;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#leaderboard td:first-child,
+#leaderboard th:first-child,
+#leaderboard td:last-child,
+#leaderboard th:last-child {
+  text-align: right;
+}
+
+#leaderboard td:last-child {
+  font-weight: bold;
+}
+
+#leaderboard .place-1 {
+  background: #fff4c2;
+  font-size: 1.2em;
+}
+
+#leaderboard .place-2 {
+  background: #eef0f3;
+}
+
+#leaderboard .place-3 {
+  background: #f7e6d8;
+}
+
+/* Phones: stack the number above the ranking and let the page scroll */
+@media (max-width: 768px) {
+  .layout {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+
+  #number {
+    font-size: 30vw;
+  }
+
+  .leaderboard {
+    border-left: none;
+    border-top: 1px solid #ddd;
+  }
+
+  .leaderboard h2 {
+    font-size: 1.5rem;
+  }
+
+  #leaderboard {
+    font-size: 1.1rem;
+  }
+
+  #leaderboard th {
+    font-size: 0.8rem;
+  }
+}

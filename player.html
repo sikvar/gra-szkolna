@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gra szkolna</title>
+    <link rel="stylesheet" href="player.css" />
+    <script src="config.js"></script>
+    <script src="player.js" defer></script>
+  </head>
+  <body>
+    <p id="username"></p>
+    <div id="question-container" hidden>
+      <img id="question-img" />
+      <p id="question-text"></p>
+      <form onsubmit="submitQuestion(event)">
+        <input type="text" name="answer" required />
+        <button type="submit">Odpowiedz</button>
+      </form>
+    </div>
+    <p id="point-assignment-result"></p>
+    <p><b>Suma punktów: </b> <span id="total-points"></span></p>
+    <p>Przydzielone punkty:</p>
+    <ol id="history-list"></ol>
+  </body>
+</html>

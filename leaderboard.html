@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tablica wyników</title>
+    <link rel="stylesheet" href="leaderboard.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <section class="container">
+        <p id="number"></p>
+        <div id="water"></div>
+      </section>
+      <aside class="leaderboard">
+        <h2>Ranking zespołów</h2>
+        <p id="status"></p>
+        <table id="leaderboard" hidden>
+          <thead>
+            <tr>
+              <th>Miejsce</th>
+              <th>Zespół</th>
+              <th>Punkty</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </aside>
+    </div>
+    <script src="config.js"></script>
+    <script src="goal.js"></script>
+    <script src="leaderboard.js"></script>
+  </body>
+</html>

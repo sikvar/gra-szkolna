@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Panel administratora</title>
+    <link rel="stylesheet" href="admin.css" />
+  </head>
+  <body>
+    <h2>Panel administratora</h2>
+    <section id="login-section" hidden>
+      <h3>Logowanie</h3>
+      <form onsubmit="logIn(event)">
+        <input name="username" type="text" autocomplete="username" placeholder="Login" required />
+        <input name="password" type="password" autocomplete="current-password" placeholder="Hasło" required />
+        <button type="submit">Zaloguj</button>
+      </form>
+    </section>
+    <p id="admin-bar" hidden>Zalogowano jako <b id="admin-name"></b> <button onclick="logOut()">Wyloguj</button></p>
+    <div id="admin-section" hidden>
+      <div>
+        <p>Wyzwanie:</p>
+        <form onsubmit="addGoalFromForm(event)">
+          <input name="name" type="text" required />
+          <input name="maxPoints" type="number" min="1" step="1" placeholder="Maks. punktów" required />
+          <label><input name="triggersPump" type="checkbox" checked /> Uruchamia pompę</label>
+          <button type="submit">Dodaj</button>
+        </form>
+        <select id="goal-select" onchange="switchGoal(event)"></select>
+        <button onclick="deleteGoal()">Usuń</button>
+        <label><input id="goal-triggers-pump" type="checkbox" onchange="setGoalTriggersPump(event)" /> Uruchamia pompę</label>
+        <p><b>Ilość punktów:</b><span id="goal-points"></span> / <span id="goal-max-points"></span></p>
+        <button onclick="changeGoalMaxPoints()">Zmień maksymalną liczbę punktów</button>
+        <div>
+          <button onclick="deleteAllTokenUses()">Zresetuj wynik</button>
+        </div>
+        <p><b>Link do tablicy wyników:</b> <span id="goal-display"></span></p>
+        <figure id="goal-qr-figure" class="qr" hidden>
+          <img id="goal-qr" alt="Kod QR tablicy wyników" />
+          <a id="goal-qr-download" href="#" onclick="downloadQrPdf(event, 'goal')">Pobierz PDF</a>
+        </figure>
+        <div id="token-section" hidden>
+          <ul id="token-list"></ul>
+          <form onsubmit="addTokenFromForm(event)">
+            <input name="name" type="text" required />
+            <label><input name="requireAnswer" type="checkbox" onchange="toggleQuestionFields(this)" /> Wymagaj odpowiedzi na pytanie</label>
+            <!-- A disabled fieldset is left out of validation and form data -->
+            <fieldset name="questionFields" hidden disabled>
+              <input name="question" type="text" placeholder="Pytanie" required />
+              <input name="answer" type="text" placeholder="Odpowiedź" required />
+              <button type="button" onclick="toggleAnswerVisibility(this)">Ukryj</button>
+            </fieldset>
+            <button type="submit">Dodaj</button>
+          </form>
+          <div>
+            <select id="token-select" onchange="switchToken(event)"></select>
+            <button onclick="deleteToken()">Usuń</button>
+          </div>
+          <p id="token-question-row" hidden><b>Pytanie:</b> <span id="token-question"></span></p>
+          <p><b>Link punktu:</b> <span id="token-display"></span></p>
+          <figure id="token-qr-figure" class="qr" hidden>
+            <img id="token-qr" alt="Kod QR punktu" />
+            <a id="token-qr-download" href="#" onclick="downloadQrPdf(event, 'token')">Pobierz PDF</a>
+          </figure>
+          <div>
+            <button id="token-question-button" onclick="changeTokenQuestion()">Dodaj pytanie</button>
+            <button id="token-question-delete" onclick="deleteTokenQuestion()" hidden>Usuń pytanie</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h3>Zespoły</h3>
+        <select id="user-select" onchange="switchUser(event)"></select>
+        <button onclick="deleteUser()">Usuń</button>
+        <p><b>Wynik:</b><span id="user-score"></span></p>
+        <p><b>Link zespołu:</b> <span id="user-display"></span></p>
+          <figure id="user-qr-figure" class="qr" hidden>
+            <img id="user-qr" alt="Kod QR zespołu" />
+            <a id="user-qr-download" href="#" onclick="downloadQrPdf(event, 'user')">Pobierz PDF</a>
+          </figure>
+        <form onsubmit="addUserFromForm(event)">
+          <input name="name" type="text" required />
+          <button type="submit">Dodaj</button>
+        </form>
+      </div>
+      <div>
+        <h3>Administratorzy</h3>
+        <form onsubmit="addAdminFromForm(event)">
+          <input name="username" type="text" autocomplete="off" placeholder="Login" required />
+          <input name="password" type="password" autocomplete="new-password" placeholder="Hasło (min. 8 znaków)" minlength="8" required />
+          <button type="submit">Dodaj</button>
+        </form>
+      </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="config.js"></script>
+    <script src="admin.js"></script>
+  </body>
+</html>
