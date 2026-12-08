@@ -86,7 +86,7 @@ function errorMessage(e) {
   const messages = {
     401: "Zaloguj się, aby odebrać ten punkt",
     404: "Nieznany kod",
-    409: "Ten kod został już wykorzystany",
+    409: "Twój zespół już wykorzystał ten kod",
   };
   return messages[e.status] ?? e.message;
 }

@@ -98,6 +98,7 @@ async function adminHeader() {
 }
 
 function showLogin() {
+  html("admin-title").hidden = true;
   html("admin-section").hidden = true;
   html("admin-bar").hidden = true;
   html("login-section").hidden = false;
@@ -134,6 +135,7 @@ function logOut() {
 // Shows the panel for the logged-in admin and loads their goals and teams
 async function startAdminPanel() {
   html("login-section").hidden = true;
+  html("admin-title").hidden = false;
   html("admin-section").hidden = false;
   html("admin-bar").hidden = false;
   const me = await api("GET", "api/admin/me", { headers: await adminHeader() });
@@ -361,7 +363,7 @@ async function saveTokenQuestion(question, answer) {
 async function deleteToken() {
   if (!tokenId) return;
   const answer = window.prompt(
-    'Token zostanie usunięty, a jeśli był użyty, wyzwanie i zespół stracą punkt. Wpisz "usuń", aby kontynuować.',
+    'Token zostanie usunięty. Każdy zespół, który go użył, straci punkt, a wyzwanie straci tyle punktów, ile razy go użyto. Wpisz "usuń", aby kontynuować.',
   );
   if (answer !== "usuń") return;
   try {
