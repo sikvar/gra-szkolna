@@ -49,8 +49,11 @@
             <!-- A disabled fieldset is left out of validation and form data -->
             <fieldset name="questionFields" hidden disabled>
               <input name="question" type="text" placeholder="Pytanie" required />
-              <input name="answer" type="text" placeholder="Odpowiedź" required />
-              <button type="button" onclick="toggleAnswerVisibility(this)">Ukryj</button>
+              <div class="answers-editor">
+                <div id="new-answers" class="answers"></div>
+                <button type="button" onclick="addAnswerRow(this.parentElement.querySelector('.answers'), '', true)">+ Alternatywna odpowiedź</button>
+                <button type="button" onclick="toggleAnswerVisibility(this)">Ukryj</button>
+              </div>
             </fieldset>
             <button type="submit">Dodaj</button>
           </form>
@@ -59,6 +62,7 @@
             <button onclick="deleteToken()">Usuń</button>
           </div>
           <p id="token-question-row" hidden><b>Pytanie:</b> <span id="token-question"></span></p>
+          <p id="token-answers-row" hidden><b>Odpowiedzi:</b> <span id="token-answers"></span></p>
           <p id="token-hint-row" hidden><b>Podpowiedź:</b> <span id="token-hint"></span></p>
           <p><b>Link punktu:</b> <span id="token-display"></span></p>
           <figure id="token-qr-figure" class="qr" hidden>
@@ -96,6 +100,22 @@
         </form>
       </div>
     </div>
+    <dialog id="question-dialog">
+      <form onsubmit="saveQuestionDialog(event)">
+        <h3>Pytanie</h3>
+        <input id="dialog-question" type="text" placeholder="Pytanie" required />
+        <p class="hint-text">Pierwsza odpowiedź jest główna. Alternatywne też zostaną przyjęte.</p>
+        <div class="answers-editor">
+          <div id="dialog-answers" class="answers"></div>
+          <button type="button" onclick="addAnswerRow(this.parentElement.querySelector('.answers'), '', true)">+ Alternatywna odpowiedź</button>
+          <button type="button" onclick="toggleAnswerVisibility(this)">Ukryj</button>
+        </div>
+        <div class="dialog-actions">
+          <button type="submit">Zapisz</button>
+          <button type="button" onclick="html('question-dialog').close()">Anuluj</button>
+        </div>
+      </form>
+    </dialog>
     <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="config.js"></script>

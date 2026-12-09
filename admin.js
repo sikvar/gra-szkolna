@@ -265,6 +265,7 @@ async function populateGoals(selectedId) {
     tokens = [];
     html("token-question-row").hidden = true;
     html("token-hint-row").hidden = true;
+    html("token-answers-row").hidden = true;
   }
 }
 
@@ -355,6 +356,9 @@ function displayTokenUrl() {
   html("token-question-row").hidden = !question;
   html("token-question-button").innerText = question ? "Zmień pytanie" : "Dodaj pytanie";
   html("token-question-delete").hidden = !question;
+  const answers = tokens.find((t) => t.id === tokenId)?.answers ?? [];
+  html("token-answers").innerText = answers.join(" / ");
+  html("token-answers-row").hidden = answers.length === 0;
   const hint = tokens.find((t) => t.id === tokenId)?.hint;
   html("token-hint").innerText = hint ?? "";
   html("token-hint-row").hidden = !hint;
@@ -415,27 +419,68 @@ async function changeTokenHint() {
   }
 }
 
-async function changeTokenQuestion() {
+// Rows of answer inputs: the first is the main answer, the others are alternatives
+function setAnswers(container, values) {
+  container.replaceChildren();
+  (values.length ? values : [""]).forEach((value) => addAnswerRow(container, value));
+}
+
+function addAnswerRow(container, value = "", focus = false) {
+  const first = container.children.length === 0;
+  const row = document.createElement("div");
+  row.className = "answer-row";
+  const input = document.createElement("input");
+  input.name = "answer";
+  input.type = container.dataset.hidden === "1" ? "password" : "text";
+  input.value = value;
+  input.required = first;
+  input.autocomplete = "off";
+  input.placeholder = first ? "Poprawna odpowiedź" : "Alternatywna odpowiedź";
+  row.appendChild(input);
+  if (!first) {
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.innerText = "×";
+    remove.title = "Usuń odpowiedź";
+    remove.onclick = () => row.remove();
+    row.appendChild(remove);
+  }
+  container.appendChild(row);
+  if (focus) input.focus();
+}
+
+function readAnswers(container) {
+  return [...container.querySelectorAll("input")].map((i) => i.value.trim()).filter(Boolean);
+}
+
+function changeTokenQuestion() {
   if (!tokenId) return;
-  const current = tokens.find((t) => t.id === tokenId)?.question ?? "";
-  const question = window.prompt("Pytanie:", current);
-  if (!question?.trim()) return;
-  const answer = window.prompt("Odpowiedź:");
-  if (!answer?.trim()) return;
-  await saveTokenQuestion(question, answer);
+  const token = tokens.find((t) => t.id === tokenId);
+  html("dialog-question").value = token?.question ?? "";
+  html("dialog-answers").dataset.hidden = "0";
+  setAnswers(html("dialog-answers"), token?.answers ?? []);
+  html("question-dialog").showModal();
+}
+
+async function saveQuestionDialog(e) {
+  e.preventDefault();
+  const answers = readAnswers(html("dialog-answers"));
+  if (answers.length === 0) return;
+  html("question-dialog").close();
+  await saveTokenQuestion(html("dialog-question").value, answers);
 }
 
 async function deleteTokenQuestion() {
   if (!tokenId) return;
   if (!window.confirm("Usunąć pytanie? Punkt będzie można odebrać bez odpowiedzi.")) return;
-  await saveTokenQuestion("", "");
+  await saveTokenQuestion("", []);
 }
 
 // Empty question and answer remove the question
-async function saveTokenQuestion(question, answer) {
+async function saveTokenQuestion(question, answers) {
   try {
     await api("PUT", `api/points/${tokenId}/question`, {
-      body: { question, answer },
+      body: { question, answers },
       headers: await adminHeader(),
     });
     await populateTokens(tokenId);
@@ -507,9 +552,10 @@ function toggleQuestionFields(checkbox) {
 }
 
 function toggleAnswerVisibility(button) {
-  const answer = button.form.elements.answer;
-  const show = answer.type === "password";
-  answer.type = show ? "text" : "password";
+  const container = button.parentElement.querySelector(".answers");
+  const show = container.dataset.hidden === "1";
+  container.dataset.hidden = show ? "0" : "1";
+  container.querySelectorAll("input").forEach((i) => (i.type = show ? "text" : "password"));
   button.innerText = show ? "Ukryj" : "Pokaż";
 }
 
@@ -518,11 +564,11 @@ async function addTokenFromForm(e) {
   const form = new FormData(e.target);
   const displayName = form.get("name");
   const question = form.get("question") || null;
-  const answer = form.get("answer") || null;
+  const answers = question ? readAnswers(html("new-answers")) : [];
   const hint = form.get("hint") || null;
   try {
     const token = await api("POST", "api/points", {
-      body: { displayName, goalId, question, answer, hint },
+      body: { displayName, goalId, question, answers, hint },
       headers: await adminHeader(),
     });
     await populateTokens(token.id);
@@ -621,3 +667,5 @@ async function addAdminFromForm(e) {
     window.alert(error.message);
   }
 }
+
+setAnswers(html("new-answers"), []);

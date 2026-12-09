@@ -81,3 +81,43 @@ form {
 [hidden] {
   display: none !important;
 }
+
+/* Answer lists: one input per answer, the first is the main one */
+.answers-editor {
+  margin: 0.4rem 0;
+}
+
+.answer-row {
+  display: flex;
+  gap: 0.2rem;
+}
+
+.answer-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+dialog {
+  background: var(--ink);
+  color: var(--sand);
+  border: 1px solid var(--line);
+  max-width: 460px;
+  width: 90vw;
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+dialog input#dialog-question {
+  width: 100%;
+}
+
+.hint-text {
+  color: var(--sand-dim);
+  font-size: 0.9rem;
+}
+
+.dialog-actions {
+  margin-top: 0.8rem;
+}
