@@ -21,6 +21,9 @@ async function api(method, path, { body, headers = {} } = {}) {
   return text ? JSON.parse(text) : null;
 }
 
+let myName = null;
+let tank = null;
+
 async function loadMe() {
   const response = await fetch(`${backend_url}api/auth/me`, {
     headers: { Authorization: `Bearer ${localStorage.getItem("jwt")}` },
@@ -30,6 +33,7 @@ async function loadMe() {
     return;
   }
   const { username } = await response.json();
+  myName = username;
   html("username").innerText = username;
   await fetchQuestion();
   await fetchHistory();
@@ -105,6 +109,7 @@ async function useToken(answer) {
     // Remove ?id= so refreshing the page doesn't try to use the token again
     history.replaceState(null, "", window.location.pathname);
     await fetchHistory();
+    await fetchRanking();
   } catch (e) {
     result.innerText = errorMessage(e);
   }
@@ -136,4 +141,93 @@ async function fetchHistory() {
   });
   // Every used token is worth one point
   html("total-points").innerText = items.length;
+  // The tank shows the goal of the team's latest point
+  const latest = items[items.length - 1];
+  await showWater(latest && latest.goalId);
 }
+
+// Tank level of a goal; with no goal yet (or an unknown one) the tank is empty
+async function showWater(goalId) {
+  tank ??= createWaterTank(html("tank"));
+  let level = 0;
+  if (goalId) {
+    try {
+      const goal = await api("GET", `api/goals/${goalId}`);
+      level = goal.maxPoints > 0 ? goal.points / goal.maxPoints : 0;
+    } catch {
+      // Keep the tank as it is if the goal can't be loaded
+      return;
+    }
+  }
+  tank.set(level);
+}
+
+function rankingRow(team, place) {
+  const row = document.createElement("li");
+  row.className = team.username === myName ? "me" : "";
+  const spans = [
+    ["place", place],
+    ["name", team.username],
+    ["score-value", team.score],
+  ];
+  spans.forEach(([cls, value]) => {
+    const span = document.createElement("span");
+    span.className = cls;
+    span.innerText = value;
+    row.appendChild(span);
+  });
+  return row;
+}
+
+function podiumItem(team, place) {
+  const item = document.createElement("li");
+  item.className = `pos-${Math.min(place, 3)}${team.username === myName ? " me" : ""}`;
+  const name = document.createElement("span");
+  name.className = "name";
+  name.innerText = team.username;
+  const score = document.createElement("span");
+  score.className = "score-value";
+  score.innerText = team.score;
+  const block = document.createElement("div");
+  block.className = "block";
+  block.innerText = place;
+  item.append(name, score, block);
+  return item;
+}
+
+const rankingShown = 10;
+
+async function fetchRanking() {
+  const status = html("ranking-status");
+  try {
+    const teams = await api("GET", "api/auth/leaderboard");
+    status.innerText = teams.length === 0 ? "Brak zespołów" : "";
+    // Ties share a place
+    let place = 0;
+    const ranked = teams.map((team, index) => {
+      if (index === 0 || teams[index - 1].score !== team.score) place = index + 1;
+      return { team, place };
+    });
+    html("podium").replaceChildren(
+      ...ranked.slice(0, 3).map(({ team, place }) => podiumItem(team, place)),
+    );
+    const rest = ranked.slice(3, rankingShown);
+    // Always show the player's own team, even far down the list
+    const mine = ranked.slice(rankingShown).find(({ team }) => team.username === myName);
+    if (mine) rest.push(mine);
+    html("ranking-list").replaceChildren(
+      ...rest.map(({ team, place }) => rankingRow(team, place)),
+    );
+  } catch {
+    // Keep the last ranking on screen if a refresh fails
+  }
+}
+
+// Show an empty tank right away, even before anyone is logged in
+tank ??= createWaterTank(html("tank"));
+fetchRanking();
+// The ranking and the water level change as other teams score
+setInterval(() => {
+  fetchRanking();
+  if (myName) fetchHistory().catch(() => {});
+}, 10000);

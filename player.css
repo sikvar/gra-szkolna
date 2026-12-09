@@ -1,19 +1,202 @@
-body {
-  font-family: sans-serif;
-  line-height: 1.5;
-  max-width: 600px;
+/* The tank is the page background, dimmed so the panels stay readable */
+.backdrop {
+  position: fixed;
+  z-index: -1;
+}
+
+.backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.5));
+}
+
+.player {
+  max-width: 560px;
   margin: 0 auto;
-  padding: 1rem;
-  color: #222;
+  padding: 1.5rem 1rem 3rem;
+  display: grid;
+  gap: 1.2rem;
+}
+
+header {
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0;
+  font-family: var(--serif);
+  letter-spacing: 0.5em;
+  color: var(--bronze);
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0.2rem 0 0;
+  font-size: 1.8rem;
+  text-shadow: 0 0 18px rgba(88, 207, 200, 0.45);
+}
+
+h2 {
+  margin: 0 0 0.8rem;
+  font-size: 1rem;
+  text-align: center;
 }
 
 #question-img {
   max-width: 100%;
 }
 
-input,
-button {
-  font: inherit;
-  padding: 0.3rem 0.5rem;
-  margin: 0.2rem 0.2rem 0.2rem 0;
+#question-text {
+  font-size: 1.15rem;
+}
+
+#point-assignment-result {
+  margin: 0;
+  text-align: center;
+  color: var(--teal);
+  font-size: 1.1rem;
+}
+
+#point-assignment-result:empty {
+  display: none;
+}
+
+.score {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.label {
+  font-family: var(--serif);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sand-dim);
+}
+
+#total-points {
+  font-size: 3rem;
+  line-height: 1;
+  color: var(--gold);
+  text-shadow: 0 0 16px rgba(227, 185, 90, 0.4);
+}
+
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#history-list {
+  list-style: decimal inside;
+  color: var(--sand-dim);
+}
+
+/* Podium: first place in the middle and the tallest */
+.podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.podium li {
+  flex: 1;
+  text-align: center;
+  min-width: 0;
+}
+
+.podium .name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 0.2rem;
+}
+
+.podium .score-value {
+  display: block;
+  font-size: 1.3rem;
+  font-weight: bold;
+}
+
+.podium .block {
+  margin-top: 0.4rem;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 0.4rem;
+  font-family: var(--serif);
+  font-size: 1.6rem;
+  color: #1a120a;
+  border: 1px solid rgba(0, 0, 0, 0.5);
+  border-bottom: none;
+  background: linear-gradient(var(--tone), rgba(0, 0, 0, 0.55));
+  box-shadow: 0 0 18px var(--glow);
+}
+
+.podium .pos-1 {
+  order: 2;
+  --tone: var(--gold);
+  --glow: rgba(227, 185, 90, 0.35);
+}
+.podium .pos-2 {
+  order: 1;
+  --tone: var(--silver);
+  --glow: rgba(196, 204, 210, 0.2);
+}
+.podium .pos-3 {
+  order: 3;
+  --tone: var(--copper);
+  --glow: rgba(201, 130, 90, 0.2);
+}
+.podium .pos-1 .block {
+  height: 6rem;
+}
+.podium .pos-2 .block {
+  height: 4.5rem;
+}
+.podium .pos-3 .block {
+  height: 3.5rem;
+}
+.podium .pos-1 .score-value {
+  color: var(--gold);
+}
+
+.ranking li {
+  display: flex;
+  gap: 0.8rem;
+  padding: 0.35rem 0.4rem;
+  border-top: 1px solid rgba(179, 130, 74, 0.25);
+}
+
+.ranking .place {
+  width: 2rem;
+  text-align: right;
+  color: var(--bronze);
+  font-family: var(--serif);
+}
+
+.ranking .name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ranking .score-value {
+  font-weight: bold;
+}
+
+/* The player's own team */
+.me {
+  color: var(--teal);
+  text-shadow: 0 0 10px rgba(88, 207, 200, 0.45);
+}
+
+.ranking li.me {
+  background: rgba(88, 207, 200, 0.08);
 }

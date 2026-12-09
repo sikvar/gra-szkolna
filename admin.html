@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Panel administratora</title>
+    <link rel="stylesheet" href="diuna.css" />
     <link rel="stylesheet" href="admin.css" />
   </head>
   <body>
@@ -37,7 +38,7 @@
         <p><b>Link do tablicy wyników:</b> <span id="goal-display"></span></p>
         <figure id="goal-qr-figure" class="qr" hidden>
           <img id="goal-qr" alt="Kod QR tablicy wyników" />
-          <a id="goal-qr-download" href="#" onclick="downloadQrPdf(event, 'goal')">Pobierz PDF</a>
+          <a id="goal-qr-download" href="#" onclick="downloadQrPdf(event, 'goal')">Pobierz arkusz PDF</a>
         </figure>
         <div id="token-section" hidden>
           <ul id="token-list"></ul>
@@ -60,7 +61,7 @@
           <p><b>Link punktu:</b> <span id="token-display"></span></p>
           <figure id="token-qr-figure" class="qr" hidden>
             <img id="token-qr" alt="Kod QR punktu" />
-            <a id="token-qr-download" href="#" onclick="downloadQrPdf(event, 'token')">Pobierz PDF</a>
+            <a id="token-qr-download" href="#" onclick="downloadQrPdf(event, 'token')">Pobierz arkusz PDF</a>
           </figure>
           <div>
             <button id="token-question-button" onclick="changeTokenQuestion()">Dodaj pytanie</button>
@@ -76,7 +77,7 @@
         <p><b>Link zespołu:</b> <span id="user-display"></span></p>
           <figure id="user-qr-figure" class="qr" hidden>
             <img id="user-qr" alt="Kod QR zespołu" />
-            <a id="user-qr-download" href="#" onclick="downloadQrPdf(event, 'user')">Pobierz PDF</a>
+            <a id="user-qr-download" href="#" onclick="downloadQrPdf(event, 'user')">Pobierz arkusz PDF</a>
           </figure>
         <form onsubmit="addUserFromForm(event)">
           <input name="name" type="text" required />

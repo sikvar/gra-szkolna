@@ -1,11 +1,4 @@
 /* Made for a projector or a big TV: sizes follow the screen, nothing scrolls */
-body {
-  margin: 0;
-  font-family: sans-serif;
-  color: #222;
-  background: #fff;
-}
-
 .layout {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -21,65 +14,77 @@ body {
 }
 
 #number {
+  position: relative;
   margin: 0;
-  font-size: 40vh;
-  font-weight: bold;
+  font-family: var(--serif);
+  font-size: 30vh;
   font-variant-numeric: tabular-nums;
   line-height: 1;
-}
-
-/* Water filling the column from the bottom, drawn over the number */
-#water {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 0;
-  background: rgba(30, 120, 220, 0.45);
-  border-top: 0.6vh solid rgba(30, 120, 220, 0.8);
-  transition: height 2s ease-in-out;
-  pointer-events: none;
+  color: var(--sand);
+  text-shadow: 0 0 4vh rgba(88, 207, 200, 0.6), 0 0.5vh 2vh #000;
 }
 
 .leaderboard {
   display: flex;
   flex-direction: column;
   padding: 4vh 3vw;
-  border-left: 0.3vw solid #ddd;
+  border-left: 0.3vw solid var(--bronze);
   overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 0, rgba(88, 207, 200, 0.1), transparent 60%),
+    var(--ink);
 }
 
 .leaderboard h2 {
-  margin: 0 0 2vh;
-  font-size: 5vh;
+  margin: 0 0 3vh;
+  font-size: 4.5vh;
+  text-align: center;
 }
 
 #status {
   font-size: 3vh;
+  text-align: center;
+  color: var(--sand-dim);
 }
 
 #leaderboard {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0 0.8vh;
   font-size: 4vh;
   font-variant-numeric: tabular-nums;
 }
 
 #leaderboard th {
-  font-size: 2.5vh;
+  font-size: 2.2vh;
   font-weight: normal;
-  color: #666;
+  letter-spacing: 0.15em;
+  color: var(--sand-dim);
   text-transform: uppercase;
 }
 
 #leaderboard th,
 #leaderboard td {
-  padding: 1.2vh 1vw;
-  border-bottom: 1px solid #ddd;
+  padding: 1vh 1vw;
   text-align: left;
 }
 
-/* Long team names are cut off instead of pushing the scores off screen */
+#leaderboard td {
+  background: rgba(179, 130, 74, 0.08);
+  border-top: 1px solid rgba(179, 130, 74, 0.3);
+  border-bottom: 1px solid rgba(179, 130, 74, 0.3);
+}
+
+#leaderboard td:first-child {
+  border-left: 1px solid rgba(179, 130, 74, 0.3);
+  font-family: var(--serif);
+  color: var(--bronze);
+}
+
+#leaderboard td:last-child {
+  border-right: 1px solid rgba(179, 130, 74, 0.3);
+}
+
 #leaderboard td:nth-child(2) {
   max-width: 0;
   width: 100%;
@@ -99,17 +104,20 @@ body {
   font-weight: bold;
 }
 
-#leaderboard .place-1 {
-  background: #fff4c2;
+#leaderboard .place-1 td {
   font-size: 1.2em;
+  color: var(--gold);
+  background: rgba(227, 185, 90, 0.14);
+  border-color: rgba(227, 185, 90, 0.6);
+  box-shadow: 0 0 2vh rgba(227, 185, 90, 0.25);
 }
-
-#leaderboard .place-2 {
-  background: #eef0f3;
+#leaderboard .place-2 td {
+  color: var(--silver);
+  background: rgba(196, 204, 210, 0.1);
 }
-
-#leaderboard .place-3 {
-  background: #f7e6d8;
+#leaderboard .place-3 td {
+  color: var(--copper);
+  background: rgba(201, 130, 90, 0.1);
 }
 
 /* Phones: stack the number above the ranking and let the page scroll */
@@ -119,13 +127,17 @@ body {
     height: auto;
   }
 
+  .container {
+    height: 60vh;
+  }
+
   #number {
     font-size: 30vw;
   }
 
   .leaderboard {
     border-left: none;
-    border-top: 1px solid #ddd;
+    border-top: 0.3rem solid var(--bronze);
   }
 
   .leaderboard h2 {

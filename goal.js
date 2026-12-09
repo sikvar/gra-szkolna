@@ -1,3 +1,4 @@
+const tank = createWaterTank(document.getElementById("tank"));
 
 async function displayGoalPoints() {
   const goalId = new URLSearchParams(window.location.search).get("id");
@@ -18,7 +19,7 @@ async function displayGoalPoints() {
     number.innerText = goal.points;
     // The water rises with the points, up to a full tank
     const level = goal.maxPoints > 0 ? Math.min(goal.points / goal.maxPoints, 1) : 0;
-    document.getElementById("water").style.height = `${level * 100}%`;
+    tank.set(level);
     try {
       localStorage.setItem(waterKey(goalId), level);
     } catch {
@@ -42,12 +43,7 @@ function restoreWater() {
   } catch {
     return;
   }
-  if (level === null) return;
-  const water = document.getElementById("water");
-  water.style.transition = "none";
-  water.style.height = `${Number(level) * 100}%`;
-  water.offsetHeight; // apply the height before turning the animation back on
-  water.style.transition = "";
+  if (level !== null) tank.set(Number(level), true);
 }
 
 restoreWater();

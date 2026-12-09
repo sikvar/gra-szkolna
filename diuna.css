@@ -1,0 +1,106 @@
+/* Shared Diuna look: dark sandstone, bronze trim and the teal glow of the water */
+:root {
+  --ink: #0a0807;
+  --panel: rgba(14, 11, 8, 0.58);
+  --sand: #ead9b4;
+  --sand-dim: #a99673;
+  --bronze: #b3824a;
+  --line: rgba(179, 130, 74, 0.5);
+  --teal: #58cfc8;
+  --gold: #e3b95a;
+  --silver: #c4ccd2;
+  --copper: #c9825a;
+  --serif: "Trajan Pro", "Cinzel", Georgia, "Times New Roman", serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--ink);
+  color: var(--sand);
+  font-family: Georgia, "Times New Roman", serif;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--serif);
+  font-weight: normal;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sand);
+}
+
+a {
+  color: var(--teal);
+}
+
+/* Framed panel */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  outline: 1px solid rgba(179, 130, 74, 0.18);
+  outline-offset: 3px;
+  backdrop-filter: blur(3px);
+  padding: 1rem 1.2rem;
+}
+
+input,
+select,
+button {
+  font: inherit;
+  color: var(--sand);
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid var(--line);
+  padding: 0.35rem 0.6rem;
+  margin: 0.2rem 0.2rem 0.2rem 0;
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: var(--teal);
+  box-shadow: 0 0 8px rgba(88, 207, 200, 0.35);
+}
+
+button {
+  cursor: pointer;
+  letter-spacing: 0.06em;
+}
+
+button:hover {
+  border-color: var(--teal);
+  color: #fff;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* The water tank: frames stacked on top of each other, see water.js */
+.tank {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+.tank img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 45%;
+  transition: opacity 2.5s ease-in-out;
+}
+
+.tank.instant img {
+  transition: none;
+}

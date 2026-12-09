@@ -3,24 +3,47 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Gra szkolna</title>
+    <title>Diuna – zespół</title>
+    <link rel="stylesheet" href="diuna.css" />
     <link rel="stylesheet" href="player.css" />
     <script src="config.js"></script>
+    <script src="water.js" defer></script>
     <script src="player.js" defer></script>
   </head>
   <body>
-    <p id="username"></p>
-    <div id="question-container" hidden>
-      <img id="question-img" />
-      <p id="question-text"></p>
-      <form onsubmit="submitQuestion(event)">
-        <input type="text" name="answer" required />
-        <button type="submit">Odpowiedz</button>
-      </form>
-    </div>
-    <p id="point-assignment-result"></p>
-    <p><b>Suma punktów: </b> <span id="total-points"></span></p>
-    <p>Przydzielone punkty:</p>
-    <ol id="history-list"></ol>
+    <div id="tank" class="tank backdrop"></div>
+    <main class="player">
+      <header>
+        <p class="eyebrow">Diuna</p>
+        <h1 id="username"></h1>
+      </header>
+
+      <section id="question-container" class="panel" hidden>
+        <img id="question-img" alt="" />
+        <p id="question-text"></p>
+        <form onsubmit="submitQuestion(event)">
+          <input type="text" name="answer" required />
+          <button type="submit">Odpowiedz</button>
+        </form>
+      </section>
+      <p id="point-assignment-result"></p>
+
+      <section class="panel score">
+        <span class="label">Suma punktów</span>
+        <strong id="total-points">0</strong>
+      </section>
+
+      <section class="panel">
+        <h2>Ranking</h2>
+        <ol id="podium" class="podium"></ol>
+        <ol id="ranking-list" class="ranking"></ol>
+        <p id="ranking-status"></p>
+      </section>
+
+      <section class="panel">
+        <h2>Przydzielone punkty</h2>
+        <ol id="history-list"></ol>
+      </section>
+    </main>
   </body>
 </html>

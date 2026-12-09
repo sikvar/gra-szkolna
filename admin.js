@@ -20,49 +20,103 @@ function showLink(kind, url) {
   html(`${kind}-qr`).src = png;
 }
 
-// What the link leads to, printed above the code in the PDF
-function qrCaption(kind) {
-  if (kind === "goal") {
-    const goal = goals.find((g) => g.id === goalId)?.displayName ?? "";
-    return `Tablica wyników: ${goal}`;
-  }
-  if (kind === "token") {
-    const point = tokens.find((t) => t.id === tokenId)?.displayName ?? "";
-    return `Punkt: ${point}`;
-  }
-  return `Zespół: ${username}`;
-}
-
-// The PDF's built-in fonts have no Polish letters, so the caption goes in as an image
-function textToPng(text) {
+// A small caption for under a code: the name, and optionally a smaller second line
+function labelToPng(title, sub = "") {
   const canvas = document.createElement("canvas");
-  canvas.width = 2000;
+  canvas.width = 900;
   canvas.height = 200;
   const ctx = canvas.getContext("2d");
   ctx.fillStyle = "#fff";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  let size = 120;
-  do {
-    ctx.font = `bold ${size}px sans-serif`;
-    size -= 4;
-  } while (ctx.measureText(text).width > canvas.width && size > 20);
   ctx.fillStyle = "#000";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(text, canvas.width / 2, canvas.height / 2);
+  const fit = (text, weight, start) => {
+    let size = start;
+    do {
+      ctx.font = `${weight} ${size}px sans-serif`;
+      size -= 4;
+    } while (ctx.measureText(text).width > canvas.width - 20 && size > 20);
+  };
+  fit(title, "bold", sub ? 90 : 110);
+  ctx.fillText(title, canvas.width / 2, sub ? 65 : 100);
+  if (sub) {
+    fit(sub, "normal", 64);
+    ctx.fillStyle = "#555";
+    ctx.fillText(sub, canvas.width / 2, 150);
+  }
   return canvas.toDataURL("image/png");
 }
 
-// An A4 page with the caption on top and the QR code in the middle
-function downloadQrPdf(e, kind) {
-  e.preventDefault();
-  const link = html(`${kind}-display`).innerText;
-  if (!link) return;
-  const caption = qrCaption(kind);
+// Print sheet: A4 pages of small QR codes, each with its description underneath
+function saveQrSheet(items, filename) {
   const pdf = new jspdf.jsPDF({ format: "a4" }); // 210 x 297 mm
-  pdf.addImage(textToPng(caption), "PNG", 20, 30, 170, 17, undefined, "FAST");
-  pdf.addImage(qrToPng(link, 10), "PNG", 30, 60, 150, 150, undefined, "FAST");
-  pdf.save(`${caption.replace(/[\\/:*?"<>|]/g, "")}.pdf`);
+  const cols = 4;
+  const rows = 5;
+  const cellW = 47.5;
+  const cellH = 55;
+  const marginX = 10;
+  const marginY = 11;
+  items.forEach((item, i) => {
+    const slot = i % (cols * rows);
+    if (i > 0 && slot === 0) pdf.addPage();
+    const x = marginX + (slot % cols) * cellW;
+    const y = marginY + Math.floor(slot / cols) * cellH;
+    pdf.setDrawColor(190);
+    pdf.setLineDashPattern([1, 1], 0);
+    pdf.rect(x, y, cellW, cellH); // cutting guide
+    pdf.addImage(qrToPng(item.url, 8), "PNG", x + 3.75, y + 2, 40, 40, undefined, "FAST");
+    pdf.addImage(labelToPng(item.title, item.sub), "PNG", x + 1.25, y + 43, 45, 10, undefined, "FAST");
+  });
+  pdf.save(`${filename}.pdf`);
+}
+
+function pageUrl(base, key, value) {
+  const site = new URL(base);
+  site.searchParams.append(key, value);
+  return site.toString();
+}
+
+// One sheet with every code of this kind: all the goal boards, all the teams
+// or all the points of all the goals
+async function downloadQrPdf(e, kind) {
+  e.preventDefault();
+  try {
+    if (kind === "goal") {
+      saveQrSheet(
+        goals.map((g) => ({
+          title: g.displayName,
+          sub: "Tablica wyników",
+          url: pageUrl(shared_page_url, "id", g.id),
+        })),
+        "Tablice wyników",
+      );
+    } else if (kind === "user") {
+      saveQrSheet(
+        users.map((u) => ({
+          title: u.username,
+          sub: "Zespół",
+          url: pageUrl(user_page_url, "username", u.username),
+        })),
+        "Zespoły",
+      );
+    } else {
+      const items = [];
+      for (const goal of goals) {
+        const points = await api("GET", `api/goals/${goal.id}/points`);
+        points.forEach((t) =>
+          items.push({
+            title: t.displayName,
+            sub: goal.displayName,
+            url: pageUrl(user_page_url, "id", t.id),
+          }),
+        );
+      }
+      saveQrSheet(items, "Punkty");
+    }
+  } catch (err) {
+    window.alert(err.message);
+  }
 }
 
 // Renders the QR code to a canvas and returns it as a PNG data URL
