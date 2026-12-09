@@ -16,7 +16,7 @@ async function displayLeaderboard() {
     }
     // Teams without points don't appear yet
     const teams = (await res.json()).filter((team) => team.score > 0);
-    status.innerText = teams.length === 0 ? "Brak zespołów z punktami" : "";
+    status.innerText = "";
     table.hidden = teams.length === 0;
 
     // Ties share a place: the next team after a tie gets its position, not the next number

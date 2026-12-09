@@ -197,7 +197,7 @@ async function fetchRanking() {
   try {
     // Teams without points don't appear yet
     const teams = (await api("GET", "api/auth/leaderboard")).filter((team) => team.score > 0);
-    status.innerText = teams.length === 0 ? "Brak zespołów z punktami" : "";
+    status.innerText = "";
     // Ties share a place
     let place = 0;
     const ranked = teams.map((team, index) => {
