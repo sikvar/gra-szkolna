@@ -77,3 +77,8 @@ form {
   border-radius: 6px;
   padding: 0.5rem 0.75rem;
 }
+
+/* display rules above must not override the hidden attribute */
+[hidden] {
+  display: none !important;
+}

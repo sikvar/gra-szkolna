@@ -134,11 +134,18 @@ function logOut() {
 
 // Shows the panel for the logged-in admin and loads their goals and teams
 async function startAdminPanel() {
+  // Stay on the login form until the token is confirmed
+  let me;
+  try {
+    me = await api("GET", "api/admin/me", { headers: await adminHeader() });
+  } catch {
+    showLogin();
+    return;
+  }
   html("login-section").hidden = true;
   html("admin-title").hidden = false;
   html("admin-section").hidden = false;
   html("admin-bar").hidden = false;
-  const me = await api("GET", "api/admin/me", { headers: await adminHeader() });
   html("admin-name").innerText = me.username;
   await populateGoals();
   await populateUsers();
