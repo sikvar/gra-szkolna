@@ -68,7 +68,7 @@ function saveQrSheet(items, filename) {
     pdf.addImage(qrToPng(item.url, 8), "PNG", x + 3.75, y + 2, 40, 40, undefined, "FAST");
     pdf.addImage(labelToPng(item.title, item.sub), "PNG", x + 1.25, y + 43, 45, 10, undefined, "FAST");
   });
-  pdf.save(`${filename}.pdf`);
+  pdf.save(`${filename.replace(/[\\/:*?"<>|]/g, "")}.pdf`);
 }
 
 function pageUrl(base, key, value) {
@@ -77,45 +77,42 @@ function pageUrl(base, key, value) {
   return site.toString();
 }
 
-// One sheet with every code of this kind: all the goal boards, all the teams
-// or all the points of all the goals
+// One sheet for the selected goal: its leaderboard code, or all of its points.
+// The team codes are not tied to a goal, so that sheet has every team.
 async function downloadQrPdf(e, kind) {
   e.preventDefault();
-  try {
-    if (kind === "goal") {
-      saveQrSheet(
-        goals.map((g) => ({
-          title: g.displayName,
+  const goal = goals.find((g) => g.id === goalId);
+  if (kind === "user") {
+    saveQrSheet(
+      users.map((u) => ({
+        title: u.username,
+        sub: "Zespół",
+        url: pageUrl(user_page_url, "username", u.username),
+      })),
+      "Zespoły",
+    );
+  } else if (!goal) {
+    return;
+  } else if (kind === "goal") {
+    saveQrSheet(
+      [
+        {
+          title: goal.displayName,
           sub: "Tablica wyników",
-          url: pageUrl(shared_page_url, "id", g.id),
-        })),
-        "Tablice wyników",
-      );
-    } else if (kind === "user") {
-      saveQrSheet(
-        users.map((u) => ({
-          title: u.username,
-          sub: "Zespół",
-          url: pageUrl(user_page_url, "username", u.username),
-        })),
-        "Zespoły",
-      );
-    } else {
-      const items = [];
-      for (const goal of goals) {
-        const points = await api("GET", `api/goals/${goal.id}/points`);
-        points.forEach((t) =>
-          items.push({
-            title: t.displayName,
-            sub: goal.displayName,
-            url: pageUrl(user_page_url, "id", t.id),
-          }),
-        );
-      }
-      saveQrSheet(items, "Punkty");
-    }
-  } catch (err) {
-    window.alert(err.message);
+          url: pageUrl(shared_page_url, "id", goal.id),
+        },
+      ],
+      `Tablica wyników ${goal.displayName}`,
+    );
+  } else {
+    saveQrSheet(
+      tokens.map((t) => ({
+        title: t.displayName,
+        sub: goal.displayName,
+        url: pageUrl(user_page_url, "id", t.id),
+      })),
+      `Punkty ${goal.displayName}`,
+    );
   }
 }
 
