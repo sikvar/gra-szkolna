@@ -88,11 +88,6 @@ ol {
   list-style: none;
 }
 
-#history-list {
-  list-style: decimal inside;
-  color: var(--sand-dim);
-}
-
 /* Podium: first place in the middle and the tallest */
 .podium {
   display: flex;

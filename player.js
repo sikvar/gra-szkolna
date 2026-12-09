@@ -131,14 +131,6 @@ async function fetchHistory() {
   const items = await api("GET", "api/points/history", {
     headers: { Authorization: `Bearer ${localStorage.getItem("jwt")}` },
   });
-  const list = html("history-list");
-  list.replaceChildren();
-  items.forEach((item) => {
-    const element = document.createElement("li");
-    element.innerText =
-      item.tokenDisplayName + " - " + new Date(item.usedAt).toLocaleString();
-    list.appendChild(element);
-  });
   // Every used token is worth one point
   html("total-points").innerText = items.length;
   // The tank shows the goal of the team's latest point
