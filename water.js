@@ -1,7 +1,7 @@
 // Hand-drawn water tank: a stack of frames that crossfade as the level rises.
 // Frames are numbered 0 (empty) to 9 (full). Add a file img/water-N.jpg and list N
 // here as soon as it is drawn; the levels in between blend into the nearest frames.
-const WATER_FRAMES = [0, 5, 9];
+const WATER_FRAMES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 function createWaterTank(container) {
   const top = WATER_FRAMES[WATER_FRAMES.length - 1];
