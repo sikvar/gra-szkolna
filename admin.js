@@ -108,7 +108,6 @@ async function downloadQrPdf(e, kind) {
     saveQrSheet(
       tokens.map((t) => ({
         title: t.displayName,
-        sub: goal.displayName,
         url: pageUrl(user_page_url, "id", t.id),
       })),
       `Punkty ${goal.displayName}`,
