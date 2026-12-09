@@ -264,6 +264,7 @@ async function populateGoals(selectedId) {
     showLink("token", "");
     tokens = [];
     html("token-question-row").hidden = true;
+    html("token-hint-row").hidden = true;
   }
 }
 
@@ -354,6 +355,10 @@ function displayTokenUrl() {
   html("token-question-row").hidden = !question;
   html("token-question-button").innerText = question ? "Zmień pytanie" : "Dodaj pytanie";
   html("token-question-delete").hidden = !question;
+  const hint = tokens.find((t) => t.id === tokenId)?.hint;
+  html("token-hint").innerText = hint ?? "";
+  html("token-hint-row").hidden = !hint;
+  html("token-hint-button").innerText = hint ? "Zmień podpowiedź" : "Dodaj podpowiedź";
   if (tokenId) {
     const site = new URL(user_page_url);
     site.searchParams.append("id", tokenId);
@@ -363,7 +368,7 @@ function displayTokenUrl() {
 
 // selectedId picks which token is active afterwards, otherwise the first one
 async function populateTokens(selectedId) {
-  tokens = await api("GET", `api/goals/${goalId}/points`, {
+  tokens = await api("GET", `api/points/goal/${goalId}`, {
     headers: await adminHeader(),
   });
   if (tokens[0]) {
@@ -382,6 +387,7 @@ async function populateTokens(selectedId) {
     item.innerText = token.question
       ? `${token.displayName} (${token.question})`
       : token.displayName;
+    if (token.hint) item.innerText += ` – podpowiedź: ${token.hint}`;
     list.appendChild(item);
     const option = document.createElement("option");
     option.value = token.id;
@@ -390,6 +396,23 @@ async function populateTokens(selectedId) {
   });
   select.value = tokenId;
   displayTokenUrl();
+}
+
+// An empty hint removes it
+async function changeTokenHint() {
+  if (!tokenId) return;
+  const current = tokens.find((t) => t.id === tokenId)?.hint ?? "";
+  const hint = window.prompt("Podpowiedź (pusta usuwa):", current);
+  if (hint === null) return;
+  try {
+    await api("PUT", `api/points/${tokenId}/hint`, {
+      body: { hint },
+      headers: await adminHeader(),
+    });
+    await populateTokens(tokenId);
+  } catch (error) {
+    window.alert(error.message);
+  }
 }
 
 async function changeTokenQuestion() {
@@ -496,9 +519,10 @@ async function addTokenFromForm(e) {
   const displayName = form.get("name");
   const question = form.get("question") || null;
   const answer = form.get("answer") || null;
+  const hint = form.get("hint") || null;
   try {
     const token = await api("POST", "api/points", {
-      body: { displayName, goalId, question, answer },
+      body: { displayName, goalId, question, answer, hint },
       headers: await adminHeader(),
     });
     await populateTokens(token.id);

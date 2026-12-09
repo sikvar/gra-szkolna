@@ -44,6 +44,7 @@
           <ul id="token-list"></ul>
           <form onsubmit="addTokenFromForm(event)">
             <input name="name" type="text" required />
+            <input name="hint" type="text" placeholder="Podpowiedź (opcjonalnie)" />
             <label><input name="requireAnswer" type="checkbox" onchange="toggleQuestionFields(this)" /> Wymagaj odpowiedzi na pytanie</label>
             <!-- A disabled fieldset is left out of validation and form data -->
             <fieldset name="questionFields" hidden disabled>
@@ -58,6 +59,7 @@
             <button onclick="deleteToken()">Usuń</button>
           </div>
           <p id="token-question-row" hidden><b>Pytanie:</b> <span id="token-question"></span></p>
+          <p id="token-hint-row" hidden><b>Podpowiedź:</b> <span id="token-hint"></span></p>
           <p><b>Link punktu:</b> <span id="token-display"></span></p>
           <figure id="token-qr-figure" class="qr" hidden>
             <img id="token-qr" alt="Kod QR punktu" />
@@ -66,6 +68,7 @@
           <div>
             <button id="token-question-button" onclick="changeTokenQuestion()">Dodaj pytanie</button>
             <button id="token-question-delete" onclick="deleteTokenQuestion()" hidden>Usuń pytanie</button>
+            <button id="token-hint-button" onclick="changeTokenHint()">Dodaj podpowiedź</button>
           </div>
         </div>
       </div>

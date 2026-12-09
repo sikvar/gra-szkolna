@@ -195,3 +195,7 @@ ol {
 .ranking li.me {
   background: rgba(88, 207, 200, 0.08);
 }
+
+#hint-text {
+  margin: 0;
+}

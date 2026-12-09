@@ -100,11 +100,14 @@ async function useToken(answer) {
   const tokenId = currentTokenId();
   const result = html("point-assignment-result");
   try {
-    await api("POST", `api/points/${tokenId}/use`, {
+    const response = await api("POST", `api/points/${tokenId}/use`, {
       body: answer === undefined ? undefined : { answer },
       headers: authHeaders(),
     });
     result.innerText = "Punkt dodany!";
+    // A random hint of the goal comes with every point
+    html("hint-text").innerText = response?.hint ?? "";
+    html("hint-container").hidden = !response?.hint;
     html("question-container").hidden = true;
     // Remove ?id= so refreshing the page doesn't try to use the token again
     history.replaceState(null, "", window.location.pathname);
